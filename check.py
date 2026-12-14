@@ -1,7 +1,9 @@
+import os
 import urllib.request
 import urllib.error
 
 INPUT_FILE = "input.txt"
+GITHUB_PREFIX = "https://github.com/"
 TIMEOUT = 15
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -27,8 +29,14 @@ def check_url(opener, url):
         return "failed: " + url + " (" + str(error.reason) + ")"
 
 def main():
+    if not os.path.isfile(INPUT_FILE):
+        print("Place GitHub links in " + INPUT_FILE + ", each on its own line.")
+        return
     opener = urllib.request.build_opener(NoRedirect)
     for url in read_urls():
+        if not url.startswith(GITHUB_PREFIX):
+            print("invalid: " + url + " (must start with " + GITHUB_PREFIX + ")")
+            continue
         result = check_url(opener, url)
         if result:
             print(result)
